@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Gerador de Códigos de Barras (CODE128, EAN13, UPC, ITF e mais) com temas e exportação PNG/SVG." />
+  <link rel="icon" href="/assets/icon.png" type="image/png">
+  <title>Gerador de Código de Barras | Consultech Tools</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- CSS do projeto -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Biblioteca de Barcode (JsBarcode) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+</head>
+
+<body>
+  <div class="app-bg" id="appBg" aria-hidden="true"></div>
+  <div class="app-overlay" aria-hidden="true"></div>
+
+  <header class="py-4">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3">
+        <div>
+          <h1 class="h3 m-0 text-white">📦 Gerador de Códigos de Barras</h1>
+          <p class="m-0 text-white-50">Gere, personalize e exporte em PNG/SVG</p>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button id="btnAuto" class="btn btn-sm btn-light">
+            ⚡ Auto-gerar
+          </button>
+          <button id="btnReset" class="btn btn-sm btn-outline-light">
+            ♻️ Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="pb-5">
+    <div class="container">
+      <div class="row g-3">
+        <!-- Painel de configurações -->
+        <div class="col-12 col-lg-5">
+          <section class="card glass-card">
+            <div class="card-body">
+              <h2 class="h5 mb-3">⚙️ Configurações</h2>
+
+              <div class="row g-2">
+                <div class="col-12">
+                  <label class="form-label">Tema (imagem de fundo)</label>
+                  <select id="themeSelect" class="form-select">
+                    <option value="branco">Branco</option>
+                    <option value="preto">Preto</option>
+                    <option value="azul">Azul</option>
+                    <option value="vermelho">Vermelho</option>
+                    <option value="verde">Verde</option>
+                    <option value="amarelo">Amarelo</option>
+                    <option value="laranja">Laranja</option>
+                    <option value="rosa">Rosa</option>
+                    <option value="roxo">Roxo</option>
+                  </select>
+                  <div class="form-text text-white-50">
+                    As imagens devem estar em <code>assets/bg/</code> com nomes como <code>azul.webp</code>.
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Formato do código</label>
+                  <select id="formatSelect" class="form-select">
+                    <option value="CODE128">CODE128 (geral)</option>
+                    <option value="EAN13">EAN13</option>
+                    <option value="EAN8">EAN8</option>
+                    <option value="UPC">UPC</option>
+                    <option value="ITF">ITF</option>
+                    <option value="CODE39">CODE39</option>
+                    <option value="MSI">MSI</option>
+                  </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Valor (texto/número)</label>
+                  <input id="valueInput" type="text" class="form-control" placeholder="Ex: 7891234567895" autocomplete="off" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Largura</label>
+                  <input id="widthInput" type="number" class="form-control" min="1" max="6" step="0.5" value="2" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Altura</label>
+                  <input id="heightInput" type="number" class="form-control" min="30" max="200" step="5" value="90" />
+                </div>
+
+                <div class="col-12 col-md-4">
+                  <label class="form-label">Margem</label>
+                  <input id="marginInput" type="number" class="form-control" min="0" max="50" step="1" value="10" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Cor do código</label>
+                  <input id="lineColorInput" type="color" class="form-control form-control-color" value="#111111" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Cor de fundo</label>
+                  <input id="bgColorInput" type="color" class="form-control form-control-color" value="#ffffff" />
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <div class="form-check mt-2">
+                    <input class="form-check-input" type="checkbox" id="displayValueCheck" checked>
+                    <label class="form-check-label" for="displayValueCheck">
+                      Mostrar valor abaixo
+                    </label>
+                  </div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Fonte (px)</label>
+                  <input id="fontSizeInput" type="number" class="form-control" min="8" max="28" step="1" value="16" />
+                </div>
+              </div>
+
+              <hr class="border-white border-opacity-25 my-4">
+
+              <div class="d-flex flex-wrap gap-2">
+                <button id="btnGenerate" class="btn btn-primary">
+                  ✅ Gerar código
+                </button>
+                <button id="btnDownloadPNG" class="btn btn-outline-light">
+                  ⬇️ Baixar PNG
+                </button>
+                <button id="btnDownloadSVG" class="btn btn-outline-light">
+                  ⬇️ Baixar SVG
+                </button>
+                <button id="btnPrint" class="btn btn-outline-light">
+                  🖨️ Imprimir
+                </button>
+              </div>
+
+              <div id="alertArea" class="mt-3" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <!-- ✅ NOVO: Card de doação (estratégico e discreto) -->
+          <section class="card glass-card mt-3">
+            <div class="card-body">
+              <div class="d-flex align-items-start justify-content-between gap-3">
+                <div>
+                  <h3 class="h6 m-0">💛 Apoie os próximos projetos</h3>
+                  <p class="small text-white-50 mb-0">
+                    Se essa ferramenta te ajudou, você pode contribuir via Pix. Obrigado! 🙌
+                  </p>
+                </div>
+                <span class="badge text-bg-light badge-soft">Pix • R$ 10</span>
+              </div>
+
+              <div class="donation-wrap mt-3">
+                <div class="donation-qr" aria-label="QR Code para doação via Pix">
+                  <!-- 📌 Coloque sua imagem em: assets/pix/qr-doacao.png -->
+                  <img src="assets/QR-code.png" alt="QR Code Pix para doação" loading="lazy">
+                </div>
+
+                <div class="donation-info">
+                  <label class="form-label mb-2">Sua chave Pix</label>
+
+                  <div class="pix-key-box">
+                    <code id="pixKey" class="pix-key" title="Chave Pix">
+                      f64d5330-b53c-4b6f-b228-75dcc1c6b025
+                    </code>
+
+                    <button id="btnCopyPix" type="button" class="btn btn-sm btn-light">
+                      📋 Copiar
+                    </button>
+                  </div>
+
+                  <div id="pixCopyMsg" class="small text-white-50 mt-2" aria-live="polite"></div>
+
+                  <div class="small text-white-50 mt-2">
+                    Dica: você também pode escanear o QR pelo app do seu banco 📲
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Preview -->
+        <div class="col-12 col-lg-7">
+          <section class="card glass-card">
+            <div class="card-body">
+              <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 m-0">👀 Pré-visualização</h2>
+                <div class="small text-white-50">
+                  Dica: SVG é melhor para impressão e alta qualidade.
+                </div>
+              </div>
+
+              <div class="preview-wrap" id="previewWrap">
+                <svg id="barcode" class="barcode-svg" role="img" aria-label="Código de barras gerado"></svg>
+              </div>
+
+              <div class="mt-3 small text-white-50">
+                ✔️ Recomendação: para EAN13 use 13 dígitos (ou 12 e deixe o dígito verificador automático).
+              </div>
+            </div>
+          </section>
+
+          <section class="card glass-card mt-3">
+            <div class="card-body">
+              <h3 class="h6 mb-2">📌 Ajuda rápida</h3>
+              <ul class="text-white-50 small mb-0">
+                <li><strong>CODE128:</strong> aceita letras, números e símbolos (mais “universal”).</li>
+                <li><strong>EAN13/EAN8/UPC:</strong> normalmente apenas números.</li>
+                <li><strong>ITF:</strong> geralmente números e comprimento par (2 em 2).</li>
+                <li><strong>CODE39:</strong> letras maiúsculas, números e alguns símbolos.</li>
+              </ul>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal simples para impressão -->
+  <div class="print-area d-none" id="printArea">
+    <div class="print-box">
+      <div class="print-title">Código de Barras</div>
+      <div id="printSvgWrap"></div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

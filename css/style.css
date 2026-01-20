@@ -1,0 +1,279 @@
+:root{
+  --glass-bg: rgba(255,255,255,.10);
+  --glass-border: rgba(255,255,255,.18);
+  --shadow: 0 12px 40px rgba(0,0,0,.25);
+  --radius: 18px;
+
+  /* Select + options (legibilidade) */
+  --select-bg: rgba(255,255,255,.10);
+  --select-text: #ffffff;
+  --option-bg: #ffffff;
+  --option-text: #111111;
+}
+
+*{ box-sizing: border-box; }
+
+body{
+  min-height: 100vh;
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: #0b1220;
+}
+
+/* Fundo com imagem (tema) */
+.app-bg{
+  position: fixed;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.04);
+  z-index: 0;
+}
+
+/* Camada para contraste */
+.app-overlay{
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.65));
+  z-index: 1;
+}
+
+/* Conteúdo acima do fundo */
+header, main{
+  position: relative;
+  z-index: 2;
+}
+
+.glass-card{
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--shadow);
+  color: #fff;
+}
+
+.glass-card .form-label{
+  color: rgba(255,255,255,.9);
+}
+
+.glass-card .form-control,
+.glass-card .form-select{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.15);
+  background: var(--select-bg);
+  color: var(--select-text);
+}
+
+.glass-card .form-control::placeholder{
+  color: rgba(255,255,255,.55);
+}
+
+/* ✅ Correção do dropdown de opções */
+.glass-card .form-select option{
+  background: var(--option-bg) !important;
+  color: var(--option-text) !important;
+}
+.glass-card .form-select option:checked{
+  background: #1b66d1 !important;
+  color: #ffffff !important;
+}
+
+.glass-card .form-control:focus,
+.glass-card .form-select:focus{
+  outline: none;
+  box-shadow: 0 0 0 .2rem rgba(13,110,253,.25);
+  border-color: rgba(13,110,253,.6);
+}
+
+.preview-wrap{
+  width: 100%;
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px dashed rgba(255,255,255,.25);
+  background: rgba(0,0,0,.15);
+  overflow: auto;
+}
+
+.barcode-svg{
+  max-width: 100%;
+  height: auto;
+}
+
+.btn{
+  border-radius: 14px;
+}
+
+.form-control-color{
+  width: 100%;
+  height: 40px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+/* Alertas */
+.alert{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.18);
+}
+
+/* Badge suave */
+.badge-soft{
+  border: 1px solid rgba(255,255,255,.25);
+  opacity: .95;
+}
+
+/* ==========================================================================
+   ✅ DOAÇÃO / PIX (FIX: NÃO ESTOURA O ENQUADRAMENTO)
+========================================================================== */
+
+.donation-wrap{
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-top: 12px;
+
+  /* ✅ impede qualquer filho “vazar” do grid */
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.donation-qr{
+  width: 150px;
+  height: 150px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.12);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.donation-qr img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.donation-info{
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden; /* ✅ evita vazar */
+}
+
+/* ✅ Aqui está o fix principal */
+.pix-key-box{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  max-width: 100%;
+
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: rgba(0,0,0,.14);
+
+  overflow: hidden; /* ✅ segura tudo dentro */
+}
+
+/* ✅ permite o texto encolher de verdade (isso resolve 90%) */
+.pix-key{
+  flex: 1 1 auto;
+  min-width: 0;               /* ✅ ESSENCIAL para ellipsis funcionar em flex */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: rgba(255,255,255,.92);
+}
+
+/* ✅ botão não encolhe e não “empurra” o layout pra fora */
+#btnCopyPix{
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* ✅ quando ficar apertado, quebra em 2 linhas (sem estourar) */
+@media (max-width: 992px){
+  .pix-key-box{
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  #btnCopyPix{
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px){
+  .donation-wrap{
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .donation-qr{
+    width: 180px;
+    height: 180px;
+    padding: 12px;
+    margin: 0 auto;
+  }
+
+  .donation-info{
+    padding-top: 8px;
+  }
+
+  .pix-key-box{
+    flex-wrap: wrap;
+  }
+
+  #btnCopyPix{
+    width: 100%;
+  }
+}
+
+/* Print */
+.print-area{
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  z-index: 9999;
+  padding: 24px;
+}
+
+.print-box{
+  max-width: 700px;
+  margin: 0 auto;
+  border: 1px solid #ddd;
+  padding: 20px;
+}
+
+.print-title{
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  #printArea, #printArea * { visibility: visible !important; }
+  #printArea{
+    position: fixed;
+    inset: 0;
+    padding: 0;
+  }
+  .print-box{
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+}
